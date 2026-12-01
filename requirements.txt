@@ -5,3 +5,4 @@ PyYAML>=6.0
 Pillow>=10.0
 certifi
 pytest>=7.4
+psutil>=5.9

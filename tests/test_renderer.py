@@ -61,3 +61,25 @@ def test_helpers():
     assert format_date(NOW) == "Среда, 18 ноября"
     assert format_clock(72) == "1:12" and format_clock(120) == "2:00" and format_clock(-5) == "0:00"
     assert Renderer.EVENTS_PER_PAGE == 3
+
+
+@pytest.mark.parametrize("name", list(VIEWS))
+def test_center_of_mirror_is_free_of_interface(renderer, name):
+    """В центральной полосе (там лицо) интерфейс ничего не рисует: видна только затемнённая камера."""
+    from mirror.ui.renderer import CENTER_FROM, CENTER_TO, DESIGN_W
+    frame = camera_frame()
+    out = renderer.render(frame, VIEWS[name])
+    bg = np.asarray(renderer._background(frame).convert("RGB"))[:, :, ::-1]
+    # запас в 2 px: край карточки колонки сглажен и может задеть соседний пиксель
+    a, b = int(CENTER_FROM / DESIGN_W * renderer.W) + 2, int(CENTER_TO / DESIGN_W * renderer.W) - 2
+    assert np.array_equal(out[:, a:b], bg[:, a:b])
+
+
+def test_long_texts_fit_into_columns(renderer):
+    from PIL import Image, ImageDraw
+    from mirror.ui.renderer import COL_W
+    d = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    assert renderer._width(d, "00:00", 112, "light") <= COL_W
+    assert renderer._width(d, "Воскресенье, 30 сентября", 28) / 2 <= COL_W   # длинная дата переносится
+    assert renderer._width(d, "Чистка завершена", 30, "bold") <= COL_W
+    assert renderer._width(d, "Преимущественно ясно", 20) + 56 <= COL_W

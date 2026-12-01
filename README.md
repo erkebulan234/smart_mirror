@@ -81,3 +81,20 @@ docs/architecture.md     схемы
 - [x] Трекер чистки зубов, интерфейс всех экранов, главное приложение
 - [ ] Метрики на реальных данных (5+ человек, 2 условия освещения, 10+ видео чистки)
 - [ ] Отчёт, презентация, итоговое видео
+
+## Замеры метрик
+
+Скрипт `measure.py` проводит опыты на камере и ведёт журнал в `data/measurements/*.csv`
+(люди обозначаются метками P1, P2, ...; ни имён, ни кадров не сохраняется).
+
+```
+python measure.py identify  --person P1 --light day --expected Еркебулан --trials 10
+python measure.py identify  --person P2 --light day --expected guest --trials 10
+python measure.py gestures  --person P1 --light day --trials 5
+python measure.py false     --person P1 --light day --minutes 5
+python measure.py brushing  --person P1 --light day --trials 2
+python measure.py stability --minutes 30
+python measure.py report
+```
+
+`report` печатает итоговую таблицу «цель / результат / статус» и сохраняет её в `data/measurements/summary.md`.

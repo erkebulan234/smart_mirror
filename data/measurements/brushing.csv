@@ -1,0 +1,2 @@
+person,light,expected_zone,predicted_zone,duration_sec,active_sec
+P1,day,upper_left,lower_right,10,2.1
